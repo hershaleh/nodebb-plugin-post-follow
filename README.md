@@ -4,108 +4,244 @@
 
 </div>
 
-# nodebb-plugin-post-follow
+# NodeBB Post Follow
 
-Follow a **single post** instead of a whole topic, and get notified only when that post is edited, deleted, restored or replied to, or when its topic is moved, locked, pinned or renamed.
+**Follow individual posts — not entire topics.**
 
-## Features
+NodeBB Post Follow lets users subscribe to specific posts and choose exactly which events matter to them. Get notified when a followed post is edited, deleted, restored or receives a direct reply, without having to watch every post in its topic.
 
-- **Bell button next to the reply button** of every post (icon only). Click it to follow or unfollow the post. A short toast confirms the change; nothing is added to the notifications list.
-- **Per-post settings.** A small arrow next to the bell opens a menu where you choose any combination of: *edits*, *deletion*, *restoration*, *direct replies* and *topic changes* (move, lock, pin; and the title when the post is the first post). At least one must stay selected; new follows start with edits only.
-- **Bulk follow inside a topic.** The same menu can follow *all my posts*, *all posts by this author* or *all posts* of the topic in one click (the follow limit still applies).
-- **"Posts I follow" page** in your profile (visible only to you), with the same bell and settings on every item. Filter by category and topic title, sort by recently followed, recently edited, post date or topic, see which posts were deleted or whose topic is deleted or locked, and use *Unfollow all* or *Unfollow deleted / locked*.
-- **Follow automatically**, from your account settings: posts you write, posts you reply to or quote, and posts you bookmark, with a choice of events.
-- **No notification pile-up.** While a notification about the same post and event is still unread, no new one is sent to that user.
-- **Separate notification type.** Users get a "When something happens to a post I follow" row in their notification settings, where they can choose on-site, email, both or none.
-- **Follow limit.** Admins cap how many posts one user can follow (default: 500, 0 = unlimited) in *ACP → Plugins → Post Follow*; a question-mark bubble next to the setting explains why. Groups can be exempted from the limit. Existing follows are never removed.
-- **Statistics.** *ACP → Plugins → Post Follow* shows how many follows, followed posts and following users there are, the most followed posts, and how many notifications were sent (per event).
-- **Where following is off.** Admins can switch following (bell and notifications) off for chosen categories, topics or single posts. Existing follows are kept.
-- **Automatic cleanup.** A daily job removes follows of posts that no longer exist, and of deleted posts (or posts in deleted topics) after a grace period (default 30 days, 0 = keep). There is also a *Run cleanup now* button.
-- **REST API** (off by default, with a ? explanation in the settings): `GET /api/v3/plugins/post-follow/posts`, and `GET`, `PUT`, `DELETE /api/v3/plugins/post-follow/posts/:pid`, authenticated with a NodeBB API token or a session. Other plugins can use `require.main.require('nodebb-plugin-post-follow').api` (`follow`, `unfollow`, `isFollowing`, `getFollowedPids`) and listen to the `action:post-follow.follow` / `action:post-follow.unfollow` hooks. Everything obeys the same privileges, follow limit and blocklist as the website.
-- **Ignore tiny edits.** Admins set a minimum edit size in *ACP → Plugins → Post Follow*. Edits that change fewer characters (default: 3) do not notify followers. Set 0 to notify about every edit.
+It also includes automatic following rules, bulk actions, a private followed-posts page, notification controls, moderation-aware cleanup, an admin dashboard and an optional REST API.
 
-The editor never notifies themselves, and followers who can no longer read the topic are skipped. Follow data is removed when a post is permanently deleted or when the user is deleted.
+## Why follow a post?
 
-Unlike topic watching, you are not notified about replies or about other posts in the topic.
+NodeBB's built-in topic watching follows a whole conversation. Sometimes that is more than a user wants: perhaps they only need to know when one important answer changes, when a particular post receives a reply, or when a deleted post is restored.
 
-### Interaction with topic watching
-
-NodeBB core already sends an edit notification (and a new-reply notification) to everyone who watches the whole topic. To avoid duplicates, this plugin skips *edit* and *reply* notifications for users who:
-
-- watch the topic **and**
-- have the matching core notification type ("When a post is edited in a watched topic" / "When someone replies in a watched topic") enabled.
-
-A user who watches the topic but turned that notification type off, or who does not watch the topic at all, still receives this plugin's notifications for the posts they explicitly follow. This is what makes "all replies in the topic, plus edits of this one post" possible. Deletion and restoration notifications are only sent by this plugin, so they are never skipped.
+This plugin adds a more focused option. Users can follow one post, customize the events for that post, and manage all their followed posts from one place.
 
 ## Screenshots
 
-Red frames mark the parts added by this plugin inside NodeBB pages; personal details are blurred.
+The red frames highlight the plugin's additions to NodeBB. Personal details are blurred.
 
-**Bell and options on every post**
+### Follow a post
 
-![Bell next to the reply button](docs/screenshots/en-post-bell.png)
+The bell appears beside the reply action on each post. Use it to follow or unfollow, and open the adjacent options menu to choose which events to receive.
 
-**Posts I follow** (filter, bulk unfollow, per-post settings)
+![Follow button and per-post options](docs/screenshots/en-post-bell.png)
 
-![Followed posts page](docs/screenshots/en-followed-posts.png)
+### Manage followed posts
 
-**Account settings** (automatic following and the separate notification type)
+The **Posts I Follow** profile page brings followed posts together. Filter, sort, adjust individual settings or remove follows in bulk.
 
-![User settings](docs/screenshots/en-user-settings.png)
+![Posts I Follow page](docs/screenshots/en-followed-posts.png)
 
-**Admin settings** (*ACP → Plugins → Post Follow*)
+### Personal preferences
 
-![Admin settings](docs/screenshots/en-admin.png)
+Users can enable automatic following and choose how they want to receive notifications about followed posts.
+
+![User notification and automatic-follow settings](docs/screenshots/en-user-settings.png)
+
+### Administration
+
+Administrators can configure limits, exclusions, cleanup and other plugin-wide behaviour from the ACP.
+
+![Post Follow administration settings](docs/screenshots/en-admin.png)
+
+## Features
+
+### 1. Follow individual posts
+
+- A compact **bell button** is added beside the reply button on every post.
+- Click the bell to follow or unfollow. A short toast confirms the action; following itself does not create a notification.
+- A nearby options menu lets users choose any combination of:
+  - Post edits
+  - Post deletion
+  - Post restoration
+  - Direct replies to the post
+  - Changes to the post's topic: moving, locking, pinning, and changing its title when the followed post is the topic's first post
+- At least one event must remain selected.
+- New follows start with **edits only** by default.
+
+### 2. Bulk-follow actions
+
+From a topic, users can follow in one action:
+
+- All of their own posts in the topic
+- All posts by the selected author in the topic
+- Every post in the topic
+
+The configured follow limit still applies.
+
+### 3. A private “Posts I Follow” page
+
+A dedicated page in the user's profile shows their followed posts. It is visible only to that user and provides:
+
+- Filtering by category and topic title
+- Sorting by recently followed, recently edited, post date or topic
+- Status indicators for deleted posts and deleted or locked topics
+- Per-post event settings
+- **Unfollow all**
+- **Unfollow deleted / locked**
+
+### 4. Automatic following
+
+Users can configure automatic following in their account settings:
+
+- Posts they create
+- Posts they reply to or quote
+- Posts they bookmark
+
+Users can choose the events they want to follow for these automatically followed posts.
+
+### 5. Clear, controlled notifications
+
+- A separate notification preference is added: **When something happens to a post I follow**.
+- Users can choose on-site notifications, email, both or none.
+- While a notification for the same post and event remains unread, another notification for that same post/event is not sent to that user.
+- The author of an edit does not receive a notification about their own edit.
+- Users who no longer have permission to read the topic are skipped.
+
+### 6. Works alongside NodeBB topic watching
+
+The plugin is designed to avoid duplicate edit and reply notifications.
+
+When a user watches a topic and has the corresponding NodeBB core notification enabled, the plugin skips its own edit or reply notification for that user. If the user watches the topic but has disabled that core notification — or does not watch the topic — the plugin can still notify them about the specific post they follow.
+
+Deletion and restoration notifications are sent by this plugin and are not suppressed by this rule.
+
+This makes it possible, for example, to receive replies across a watched topic while receiving edit notifications for one particular post.
+
+### 7. Administration and safeguards
+
+The **ACP → Plugins → Post Follow** page includes:
+
+- **Per-user follow limit:** 500 by default; set to 0 for unlimited follows.
+- **Group exemptions:** selected groups can be exempted from the limit.
+- **Existing follows are preserved:** changing the limit does not remove existing follows.
+- **Statistics:** total follows, followed posts, users following posts, most-followed posts and notification counts by event.
+- **Follow exclusions:** disable the bell and notifications for selected categories, topics or individual posts. Existing follows are retained.
+- **Minimum edit size:** ignore very small edits (3 changed characters by default); set to 0 to notify about every edit.
+- **Automatic cleanup:** a daily task removes follows for posts that no longer exist. Follows of deleted posts or posts in deleted topics are removed after a grace period (30 days by default; set to 0 to keep them).
+- **Manual cleanup:** administrators can run cleanup immediately from the ACP.
+
+Follow data is also removed when a post is permanently deleted or a user is deleted.
+
+### 8. Optional REST API and plugin integration
+
+The REST API is **disabled by default** and can be enabled in the plugin settings.
+
+Available endpoints:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v3/plugins/post-follow/posts` | List the current user's followed posts |
+| GET | `/api/v3/plugins/post-follow/posts/:pid` | Get follow settings for a post |
+| PUT | `/api/v3/plugins/post-follow/posts/:pid` | Create or update a follow |
+| DELETE | `/api/v3/plugins/post-follow/posts/:pid` | Remove a follow |
+
+Requests are authenticated with a NodeBB API token or an authenticated session. The API follows the same permissions, follow limits and exclusions as the website.
+
+Other plugins can use the exported API:
+
+```js
+const PostFollow = require.main.require('nodebb-plugin-post-follow').api;
+
+await PostFollow.follow(uid, pid, settings);
+await PostFollow.unfollow(uid, pid);
+const isFollowing = await PostFollow.isFollowing(uid, pid);
+const followedPids = await PostFollow.getFollowedPids(uid);
+```
+
+The plugin also emits:
+
+- `action:post-follow.follow`
+- `action:post-follow.unfollow`
 
 ## Installation
 
-The plugin is not published on npm. Install it straight from GitHub:
+Install the plugin in your NodeBB installation directory:
 
 ```bash
-cd /path/to/nodebb
 npm install github:hershaleh/nodebb-plugin-post-follow
 ```
 
-Then activate it in the ACP (Extend → Plugins) and rebuild and restart NodeBB:
+Then activate **Post Follow** in the Admin Control Panel under **Extend → Plugins**, and rebuild and restart NodeBB:
 
 ```bash
 ./nodebb build
 ./nodebb restart
 ```
 
+> The GitHub installation command is provided while the package is being prepared for its npm release. The installation instructions will be updated to the npm package once it is published.
+
 ## Compatibility
 
-Written for NodeBB 4.x (checked against the 4.16 source) and the Bootstrap 5 based default theme (Harmony). The bell button is added to the post actions bar next to the reply button.
+- **NodeBB:** 4.x (the plugin has been checked against the NodeBB 4.16 source)
+- **Theme:** designed for the Bootstrap 5-based default theme, Harmony
+- **Node.js:** 18 or later
+
+The bell is integrated into the post actions bar beside the reply action.
 
 ## Languages
 
-`en-GB`, `he`, `ar`, `ru` and `es` are included. The Arabic, Russian and Spanish texts were translated by a machine, so corrections from native speakers are very welcome: edit `languages/<code>/post-follow.json` and open a pull request, or open an issue. To add another language, copy `languages/en-GB` to a new folder named after the NodeBB language code and translate the values (keep the `%1`, `%2`, `%3` placeholders and the `<strong>` tags). Missing languages fall back to English.
+The plugin includes:
+
+- English (`en-GB`)
+- Hebrew (`he`)
+- Arabic (`ar`)
+- Russian (`ru`)
+- Spanish (`es`)
+
+The Arabic, Russian and Spanish translations were machine-translated. Corrections from native speakers are welcome.
+
+To contribute a translation, edit `languages/<code>/post-follow.json` and open a pull request or issue. To add a language, copy `languages/en-GB` to a folder named with the relevant NodeBB language code and translate the values. Keep the `%1`, `%2`, `%3` placeholders and the `<strong>` tags intact. Missing languages fall back to English.
 
 ## Testing
+
+Run the fast test suite:
 
 ```bash
 npm test
 ```
 
-This runs two kinds of fast checks with Node's built-in test runner (no dependencies, no NodeBB needed):
+It uses Node.js's built-in test runner and does not require NodeBB or additional dependencies.
 
-- **Static checks** (`test/static.test.js`): syntax of every JS file, `plugin.json` hooks match the code, all files exist, every language has the same keys and placeholders, every translation key used exists.
-- **Logic tests** (`test/logic.test.js`): the real `library.js` runs against a **fake, in-memory NodeBB** (`test/helpers/mock-nodebb.js`: fake database, fake user/topic/post/notification modules).
+The suite includes:
 
-> **These logic tests do not prove that the plugin works inside NodeBB.** They only check the plugin's own logic. Anything that depends on real NodeBB behaviour (hook timing, notification delivery, templates, routes, permissions, the browser UI) is not covered by them.
+- **Static checks** (`test/static.test.js`): JavaScript syntax, hook declarations, required files, translation keys and placeholders.
+- **Logic tests** (`test/logic.test.js`): the actual `library.js` logic running against an in-memory mock of NodeBB's database, users, topics, posts and notifications.
 
-### Integration tests (real NodeBB)
+**Important:** these tests do not prove that the plugin works in a live NodeBB installation. Real hook timing, notification delivery, templates, routes, permissions and browser behaviour are outside the scope of the mock-based tests.
 
-`test/integration/` contains mocha tests that run inside a real NodeBB with a real Redis database: real hooks, real posts and topics, real notifications, real HTTP routes. They are started with:
+### Integration tests with a real NodeBB
+
+The `test/integration/` suite uses a real NodeBB installation and Redis to test hooks, posts, topics, notifications and HTTP routes.
+
+Run it with:
 
 ```bash
 NODEBB_DIR=/path/to/nodebb npm run test:integration
 ```
 
-`NODEBB_DIR` must be a NodeBB checkout that is set up, has a separate `test_database` in `config.json` (**it is emptied by the tests**), has `"test_plugins": ["nodebb-plugin-post-follow"]` in `config.json`, and has this plugin installed in its `node_modules`. The runner checks all of this and tells you what is missing. `.github/workflows/test.yml` does the whole setup automatically on every push.
+The target NodeBB installation must:
 
-The browser UI (button, dropdown, ACP popover) is not covered by any automated test.
+1. Be fully installed and configured.
+2. Use a separate `test_database` in `config.json`.
+3. Include `"test_plugins": ["nodebb-plugin-post-follow"]` in `config.json`.
+4. Have this plugin installed in its `node_modules`.
+
+**Warning:** the integration tests empty the configured `test_database`. Never point them at a production database.
+
+The test runner checks the prerequisites before running. The GitHub Actions workflow (`.github/workflows/test.yml`) sets up and runs the integration tests automatically on pushes.
+
+The browser UI — including the bell, options menu and ACP help popovers — is not covered by automated tests and should be checked manually.
+
+## Contributing
+
+Bug reports, suggestions, translation improvements and pull requests are welcome:
+
+- [Open an issue](https://github.com/hershaleh/nodebb-plugin-post-follow/issues)
+- [Browse the source code](https://github.com/hershaleh/nodebb-plugin-post-follow)
 
 ## License
 
-MIT
+[MIT](LICENSE)
