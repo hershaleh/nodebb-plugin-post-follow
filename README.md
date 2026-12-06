@@ -158,10 +158,10 @@ The plugin also emits:
 
 ## Installation
 
-Install the plugin in your NodeBB installation directory:
+Install the package in your NodeBB installation directory:
 
 ```bash
-npm install github:hershaleh/nodebb-plugin-post-follow
+npm install nodebb-plugin-post-follow
 ```
 
 Then activate **Post Follow** in the Admin Control Panel under **Extend → Plugins**, and rebuild and restart NodeBB:
@@ -171,7 +171,11 @@ Then activate **Post Follow** in the Admin Control Panel under **Extend → Plug
 ./nodebb restart
 ```
 
-> The GitHub installation command is provided while the package is being prepared for its npm release. The installation instructions will be updated to the npm package once it is published.
+You can also install the latest code directly from GitHub:
+
+```bash
+npm install github:hershaleh/nodebb-plugin-post-follow
+```
 
 ## Compatibility
 
