@@ -1,7 +1,7 @@
 {
 	"name": "nodebb-plugin-post-follow",
 	"version": "1.4.1",
-	"description": "Follow a single post and get notified when it is edited, deleted or restored, without watching the whole topic.",
+	"description": "Follow individual NodeBB posts and receive configurable notifications for edits, replies, deletion, restoration and topic changes.",
 	"main": "library.js",
 	"repository": {
 		"type": "git",
@@ -14,7 +14,11 @@
 		"follow",
 		"watch",
 		"notifications",
-		"edit"
+		"edit",
+		"nodebb-plugin",
+		"post-follow",
+		"post-notifications",
+		"subscriptions"
 	],
 	"license": "MIT",
 	"nbbpm": {
@@ -35,7 +39,8 @@
 		"languages",
 		"README.md",
 		"README.he.md",
-		"LICENSE"
+		"LICENSE",
+		"docs/screenshots"
 	],
 	"bugs": {
 		"url": "https://github.com/hershaleh/nodebb-plugin-post-follow/issues"
